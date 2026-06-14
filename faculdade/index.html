@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Controle Financeiro</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#0f172a;
+    color:white;
+    margin:0;
+    transition:0.3s;
+}
+
+/* MODO CLARO */
+.light{
+    background:#ffffff;
+    color:#1e293b;
+}
+
+.light .sidebar{
+    background:#e5e7eb;
+}
+
+.light .content{
+    background:#ffffff;
+    color:#1e293b;
+}
+
+.light .container{
+    background:#f1f5f9;
+    color:#1e293b;
+}
+
+.light h1,
+.light h2,
+.light h3,
+.light p,
+.light label,
+.light span,
+.light div{
+    color:#1e293b;
+}
+
+.acessibilidade{
+    position:fixed;
+    top:10px;
+    right:10px;
+    display:flex;
+    gap:5px;
+    z-index:999;
+}
+
+.acessibilidade button{
+    width:auto;
+    padding:8px;
+    cursor:pointer;
+}
+
+.container{
+    width:350px;
+    margin:auto;
+    margin-top:80px;
+    background:#1e293b;
+    padding:20px;
+    border-radius:10px;
+}
+
+.phone-box{
+    width:90%;
+    margin:8px auto;
+    display:flex;
+    align-items:center;
+    background:white;
+    border-radius:8px;
+    overflow:hidden;
+}
+
+.phone-box span{
+    background:#f1f5f9;
+    color:#64748b;
+    padding:10px 12px;
+    font-weight:bold;
+    border-right:1px solid #d1d5db;
+}
+
+.phone-box input{
+    flex:1;
+    border:none;
+    outline:none;
+    padding:10px;
+    margin:0;
+}
+
+.container h2{
+    text-align:center;
+}
+
+input,
+select{
+    width:90%;
+    padding:10px;
+    margin:5px auto;
+    display:block;
+    border:none;
+    border-radius:5px;
+}
+
+button{
+    padding:10px;
+    margin:5px auto;
+    display:block;
+    border:none;
+    border-radius:5px;
+    background:#22c55e;
+    color:white;
+    cursor:pointer;
+}
+
+.hidden{
+    display:none;
+}
+
+.toast{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    padding:10px;
+    border-radius:5px;
+    display:none;
+}
+
+/* SISTEMA CPAAS */
+
+#sistema{
+    width:100%;
+    max-width:none;
+    margin:0;
+    border-radius:0;
+    padding:0;
+    background:none;
+}
+
+#sistema h2,
+#sistema p,
+#sistema h3{
+    text-align:center;
+}
+
+@media(max-width:768px){
+
+    .layout{
+        flex-direction:column;
+    }
+
+    .sidebar{
+        width:100%;
+    }
+
+    .menu-container{
+    margin-bottom:15px;
+    text-align:left;
+}
+
+.menu-btn{
+    width:auto !important;
+    display:inline-block !important;
+    margin:0 !important;
+
+    background:none;
+    border:none;
+
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+
+    padding:5px;
+    cursor:pointer;
+}
+
+.menu-lateral{
+    display:none;
+    margin-top:5px;
+    width:220px;
+    background:#1e293b;
+    padding:10px;
+    border-radius:10px;
+}
+
+.menu-lateral button{
+    width:100%;
+    margin-bottom:5px;
+}
+
+.light .menu-btn{
+    background:#cbd5e1;
+    color:black;
+}
+
+.light .menu-lateral{
+    background:#e5e7eb;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="acessibilidade">
+<button onclick="toggleContraste()">🌗</button>
+<button onclick="alterarZoom(10)">A+</button>
+<button onclick="alterarZoom(-10)">A-</button>
+</div>
+
+<!-- CADASTRO -->
+<div class="container" id="cadastro">
+<h2>CADASTRO</h2>
+
+<input id="nome" placeholder="Nome completo">
+<input id="nascimento" type="date">
+
+<select id="sexo">
+<option value="">Selecione o sexo</option>
+<option>Masculino</option>
+<option>Feminino</option>
+<option>Não binário</option>
+<option>Prefiro não informar</option>
+<option>Outro</option>
+</select>
+
+<input id="mae" placeholder="Nome materno">
+<input id="cpf" placeholder="CPF">
+
+<!-- TELEFONE CORRIGIDO -->
+<div class="phone-box">
+<span>+55</span>
+<input id="celular" placeholder="DDD + número">
+</div>
+
+<div class="phone-box">
+<span>+55</span>
+<input id="fixo" placeholder="DDD + número fixo">
+</div>
+
+<input id="endereco" placeholder="Endereço completo">
+
+<input id="loginCad" placeholder="Login (6 letras)">
+<input id="senhaCad" type="password" placeholder="Senha (8 letras obrigatórias)">
+<input id="confirma" type="password" placeholder="Confirmar senha">
+
+<button onclick="cadastrar()">Cadastrar</button>
+<button onclick="mostrarLogin()">Ir para Login</button>
+</div>
+
+<!-- LOGIN -->
+<div class="container hidden" id="login">
+<h2>LOGIN</h2>
+
+<input id="loginInput" placeholder="Login">
+<input id="senhaInput" type="password" placeholder="Senha">
+
+<button onclick="logar()">Entrar</button>
+<button onclick="mostrarCadastro()">Cadastrar</button>
+</div>
+
+<!-- SISTEMA -->
+<div class="container hidden" id="sistema">
+
+<div class="menu-container">
+
+    <button class="menu-btn" onclick="abrirMenu()">
+        ☰ Menu
+    </button>
+
+    <div id="menuLateral" class="menu-lateral">
+
+        <button onclick="abrirServico('SMS')">
+            SMS Programável
+        </button>
+
+        <button onclick="abrirServico('WhatsApp')">
+            WhatsApp Business
+        </button>
+
+        <button onclick="abrirServico('Voz')">
+            Chamada de Voz
+        </button>
+
+        <button onclick="abrirServico('Chatbot')">
+            Chatbot
+        </button>
+
+        <button onclick="abrirServico('2FA')">
+            Autenticação 2FA
+        </button>
+
+        <button onclick="abrirServico('Omnichannel')">
+            Omnichannel
+        </button>
+
+    </div>
+
+    <h2>CONTROLE FINANCEIRO</h2>
+
+<p>USUÁRIO: <span id="usuario"></span></p>
+
+<h3>SALDO: R$ <span id="saldo">0,00</span></h3>
+
+<div class="linha-form">
+
+    <input id="descricao" placeholder="Descrição">
+
+    <input id="valor" placeholder="Valor">
+
+    <select id="tipo">
+        <option value="receita">Receita</option>
+        <option value="despesa">Despesa</option>
+        <option value="investimento">Investimento</option>
+    </select>
+
+</div>
+
+<div class="linha-form">
+
+    <select id="investOp">
+        <option value="">Tipo de investimento</option>
+        <option>Poupança</option>
+        <option>CDB</option>
+        <option>Ações</option>
+        <option>Criptomoedas</option>
+        <option>Fundos</option>
+    </select>
+
+    <input id="investManual" placeholder="Investimento manual">
+
+</div>
+
+<button onclick="add()">Adicionar</button>
+
+<select id="filtro" onchange="filtrar()">
+<option value="todos">Histórico completo</option>
+<option value="7">Últimos 7 dias</option>
+<option value="30">Último mês</option>
+<option value="90">Últimos 3 meses</option>
+</select>
+
+<ul id="lista" style="text-align:left;"></ul>
+
+<button onclick="logout()">Sair</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let historico = [];
+let zoomLevel = 100;
+function toggleContraste(){
+    document.body.classList.toggle("light");
+}
+/* TOAST */
+function toast(msg, cor="#22c55e"){
+    let t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.background = cor;
+    t.style.display = "block";
+    setTimeout(()=> t.style.display="none",2000);
+}
+
+/* ZOOM */
+function alterarZoom(valor){
+
+    zoomLevel += valor;
+
+    if(zoomLevel > 200) zoomLevel = 200;
+    if(zoomLevel < 50) zoomLevel = 50;
+
+    document.body.style.zoom = zoomLevel + "%";
+
+    toast("Zoom: " + zoomLevel + "%");
+}
+
+/* MAIÚSCULO */
+nome.oninput = ()=> nome.value = nome.value.replace(/\b\w/g, l=>l.toUpperCase());
+mae.oninput = ()=> mae.value = mae.value.replace(/\b\w/g, l=>l.toUpperCase());
+
+/* CPF */
+cpf.oninput = function(){
+    let v = this.value.replace(/\D/g,"").slice(0,11);
+
+    v = v.replace(/(\d{3})(\d)/, "$1.$2");
+    v = v.replace(/(\d{3})(\d)/, "$1.$2");
+    v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+
+    this.value = v;
+};
+
+/* 🔥 TELEFONE DEFINITIVO (SEM BUG +55) */
+function formatarTelefone(input){
+    let v = input.value.replace(/\D/g,"").slice(0,11);
+
+    let ddd = v.slice(0,2);
+    let num = v.slice(2);
+
+    if(num.length > 0){
+        input.value = ddd + "-" + num;
+    } else {
+        input.value = ddd;
+    }
+}
+
+celular.oninput = ()=>formatarTelefone(celular);
+fixo.oninput = ()=>formatarTelefone(fixo);
+
+/* CADASTRO */
+function cadastrar(){
+    let senha = senhaCad.value;
+
+    if(!/^[A-Za-z]{8}$/.test(senha)){
+        toast("Senha deve ter 8 letras","#ef4444"); return;
+    }
+
+    if(senha !== confirma.value){
+        toast("Senhas não coincidem","#ef4444"); return;
+    }
+
+    localStorage.setItem("user", loginCad.value);
+    localStorage.setItem("pass", senha);
+
+    toast("Cadastro realizado!");
+    mostrarLogin();
+}
+
+/* LOGIN */
+function logar(){
+    if(loginInput.value === localStorage.getItem("user") &&
+       senhaInput.value === localStorage.getItem("pass")){
+        toast("Login OK!");
+        mostrarSistema();
+    } else {
+        toast("Erro no login","#ef4444");
+    }
+}
+
+/* TELAS */
+function mostrarLogin(){
+    cadastro.classList.add("hidden");
+    login.classList.remove("hidden");
+}
+
+function mostrarCadastro(){
+    login.classList.add("hidden");
+    cadastro.classList.remove("hidden");
+}
+
+function mostrarSistema(){
+    login.classList.add("hidden");
+    sistema.classList.remove("hidden");
+
+    usuario.innerText = localStorage.getItem("user").toUpperCase();
+
+    historico = JSON.parse(localStorage.getItem("hist")) || [];
+    render();
+}
+
+/* SISTEMA FINANCEIRO */
+function add(){
+    let desc = descricao.value;
+    let valorNum = parseFloat(valor.value);
+    let tipoVal = tipo.value;
+    let invest = investOp.value || investManual.value;
+
+    if(!desc || isNaN(valorNum)){
+        toast("Preencha corretamente","#ef4444");
+        return;
+    }
+
+    historico.push({
+        desc,
+        valor: valorNum,
+        tipo: tipoVal,
+        invest,
+        data: new Date()
+    });
+
+    localStorage.setItem("hist", JSON.stringify(historico));
+    render();
+}
+
+function render(listaFiltrada = historico){
+    lista.innerHTML = "";
+    let total = 0;
+
+    listaFiltrada.forEach(item=>{
+        let li = document.createElement("li");
+        li.innerText = `${item.tipo} | ${item.desc} | R$ ${item.valor}`;
+        lista.appendChild(li);
+
+        if(item.tipo === "receita") total += item.valor;
+        else total -= item.valor;
+    });
+
+    saldo.innerText = total.toFixed(2);
+}
+
+function filtrar(){
+
+    let filtroDias =
+        document.getElementById("filtro").value;
+
+    if(filtroDias === "todos"){
+        render(historico);
+        return;
+    }
+
+    let hoje = new Date();
+
+    let filtrado = historico.filter(item=>{
+
+        let dataItem = new Date(item.data);
+
+        let diferenca =
+            (hoje - dataItem) / (1000 * 60 * 60 * 24);
+
+        return diferenca <= filtroDias;
+
+    });
+
+    render(filtrado);
+}
+
+function abrirMenu(){
+    menuLateral.style.display =
+    menuLateral.style.display === "block"
+    ? "none"
+    : "block";
+}
+
+function abrirServico(servico){
+
+    toast("Você selecionou: " + servico);
+
+}
+
+function logout(){
+    sistema.classList.add("hidden");
+    login.classList.remove("hidden");
+}
+</script>
+
+</body> 
+</html>
